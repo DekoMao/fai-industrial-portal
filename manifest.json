@@ -1,0 +1,9 @@
+{
+  "name": "Portal FAI Industrial",
+  "short_name": "FAI Portal",
+  "description": "Inspeção de Primeiro Artigo — Matriz em 4 Blocos, CTQs e Ppk Preliminar (Offline-First)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141b24",
+  "theme_color": "#18202c"
+}

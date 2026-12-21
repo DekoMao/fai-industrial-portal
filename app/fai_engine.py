@@ -68,6 +68,10 @@ def evaluate_fai(req: EvaluationRequest) -> EvaluationResult:
     decision: GateDecision = "GO"
 
     # NO-GO triggers
+    # D2 is the mandatory floor control of this simulated gate, not a generic industrial rule.
+    if req.checks.get("D2", CheckEntry()).status != "ok":
+        decision = "NO-GO"
+        reasons.append("Trava obrigatória D2 ainda não validada (poka-yoke ou MES).")
     if a_pend:
         decision = "NO-GO"
         reasons.append(f"Bloco A incompleto (documentação/revisão): {', '.join(a_pend)}.")

@@ -11,6 +11,7 @@ tmp_dir = tempfile.mkdtemp()
 os.environ["FAI_DB_PATH"] = str(Path(tmp_dir) / "test_fai.db")
 
 from app.main import app  # noqa: E402
+from app import database  # noqa: E402
 
 
 def run_all_tests() -> None:
@@ -76,7 +77,52 @@ def run_all_tests() -> None:
         assert client.get("/manifest.json").status_code == 200
         assert client.get("/sw.js").status_code == 200
 
-    print("ALL 7 TEST GROUPS PASSED!")
+        # 8. Mandatory D2 cannot be approved as pending, restricted or omitted.
+        valid = {
+            "produto": "Placa de teste", "codigo_ecn": "REV04", "fornecedor_linha": "SMT-02",
+            "ctq_total": 20, "ctq_measured": 20,
+            "ppk": {"lie": 11.85, "lse": 12.15, "mean": 12.00, "std": 0.032},
+            "checks": all_ok,
+        }
+        approver = {"actor": "Líder Qualidade", "role": "Qualidade"}
+        for d2 in ("pend", "restr", None):
+            checks = dict(all_ok)
+            if d2 is None:
+                del checks["D2"]
+            else:
+                checks["D2"] = {"status": d2}
+            r = client.post("/api/dossiers", json={**valid, "checks": checks})
+            assert r.status_code == 201, r.text
+            data = r.json()
+            assert data["evaluation"]["decision"] == "NO-GO", (d2, data)
+            assert any("D2" in reason for reason in data["evaluation"]["reasons"])
+            r = client.post(f"/api/dossiers/{data['id']}/approve", json=approver)
+            assert r.status_code == 409, r.text
+
+        # 9. A noncritical restriction can still be accepted with a validated D2.
+        checks = {**all_ok, "D3": {"status": "pend"}}
+        r = client.post("/api/dossiers", json={**valid, "checks": checks})
+        assert r.status_code == 201, r.text
+        data = r.json()
+        assert data["evaluation"]["decision"] == "GO COM RESTRIÇÃO", data
+        r = client.post(f"/api/dossiers/{data['id']}/approve", json=approver)
+        assert r.status_code == 200 and r.json()["status_fluxo"] == "APROVADO_COM_RESTRICAO", r.text
+
+        # 10. Reapproval must not trust a legacy verdict saved before the D2 rule.
+        legacy_eval = {**go_item["evaluation"], "decision": "GO COM RESTRIÇÃO"}
+        legacy = database.insert_dossier(
+            {**valid, "responsavel": "Engenharia NPI", "amostra": 30,
+             "checks": {**all_ok, "D2": {"status": "pend", "note": ""}}},
+            evaluation=legacy_eval, actor="Engenharia NPI",
+        )
+        r = client.post(f"/api/dossiers/{legacy['id']}/approve", json=approver)
+        assert r.status_code == 409, r.text
+        preserved = client.get(f"/api/dossiers/{legacy['id']}").json()
+        assert preserved["status_fluxo"] == "EM_AVALIACAO"
+        assert preserved["evaluation"]["decision"] == "GO COM RESTRIÇÃO"
+        assert len(client.get(f"/api/dossiers/{legacy['id']}/audit").json()) == 1
+
+    print("ALL 10 TEST GROUPS PASSED!")
 
 
 if __name__ == "__main__":

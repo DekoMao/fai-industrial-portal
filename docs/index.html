@@ -826,7 +826,7 @@
 
           <div id="wrapRawMode" style="display:none;">
             <div class="field">
-              <label for="rawValues">Cole as medições (vírgula, espaço ou linha; aceita 12,05)</label>
+              <label for="rawValues">Cole as medições (ex.: 12,05; 12,06 ou 12.05, 12.06)</label>
               <textarea id="rawValues" placeholder="Ex.: 12.04, 12.06, 12.08, 12.03..."></textarea>
             </div>
             <div class="file-row">
@@ -942,11 +942,11 @@
               </tr>
               <tr>
                 <td><strong style="color:#f6ad55;">GO c/ restrição</strong></td>
-                <td>A/B e CTQs 100%, Ppk entre 1,00 e 1,32 ou até 2 restrições/pendências em C/D.</td>
+                <td>A/B e CTQs 100%, trava D2 validada e Ppk ≥ 1,00; Ppk abaixo de 1,33 ou até 2 restrições/pendências não críticas em C/D.</td>
               </tr>
               <tr>
                 <td><strong style="color:var(--red-text);">NO-GO</strong></td>
-                <td>Qualquer pendência em A ou B, CTQs &lt; 100%, Ppk &lt; 1,00, dados inválidos ou &gt; 2 itens em C/D.</td>
+                <td>Qualquer pendência em A ou B, CTQs &lt; 100%, trava obrigatória D2 não validada, Ppk &lt; 1,00, dados inválidos ou &gt; 2 itens em C/D.</td>
               </tr>
             </tbody>
           </table>
@@ -1048,7 +1048,7 @@
           rule: "Contenção & escala",
           items: [
             { id: "D1", ref: "Turno", title: "Instrução validada no turno", desc: "Testada com operadores reais, não só engenharia." },
-            { id: "D2", ref: "MES", title: "Poka-yoke ou trava no MES", desc: "Impede avanço sem leitura ou com revisão divergente." },
+            { id: "D2", ref: "MES", title: "Poka-yoke ou trava no MES", desc: "Obrigatória neste gate: sem validação, a decisão é NO-GO." },
             { id: "D3", ref: "CAPA", title: "Plano de reação e ramp-up", desc: "Critério claro de parada, dono e degraus de cadência." }
           ]
         }
@@ -1141,30 +1141,31 @@
         return Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "—";
       }
 
-      function parseMeasurements(text) {
-        if (!text) return [];
-        const vals = [];
-        // Better universal parser: handle both "12.05, 12.06" and "12,05\n12,06"
-        const parts = text.trim().split(/[\s;]+|,(?=\s*-?\d+(?:[.,]\d+)?(?:\s|,|;|$))/);
-        parts.forEach(function (tok) {
-          let t = tok.trim();
-          if (!t) return;
-          if (/^-?\d+,\d+$/.test(t)) t = t.replace(",", ".");
-          const num = parseFloat(t);
-          if (Number.isFinite(num)) vals.push(num);
-        });
-        return vals;
-      }
-
       function getRawStats() {
         if (state.ppkMode !== "raw") return null;
-        const vals = parseMeasurements(state.rawText);
-        if (vals.length < 2) return { vals: vals, valid: false };
+        const vals = [];
+        const tokens = state.rawText.trim().replace(/,\s+/g, " ").split(/[\s;]+/).filter(Boolean);
+        const numberPattern = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?$/i;
+        for (const token of tokens) {
+          // A single comma between digits is decimal. Use spaces, semicolons or lines for lists with decimal commas.
+          const fields = !numberPattern.test(token) && token.includes(".") ? token.split(",") : [token];
+          for (const field of fields) {
+            if (!numberPattern.test(field)) return { vals, valid: false, error: "Há uma leitura inválida. Confira os números e os separadores." };
+            const value = Number(field.replace(",", "."));
+            if (!Number.isFinite(value)) return { vals, valid: false, error: "Há uma leitura inválida ou fora do intervalo numérico." };
+            vals.push(value);
+          }
+        }
+
         const n = vals.length;
-        const mean = vals.reduce(function (a, b) { return a + b; }, 0) / n;
-        const variance = vals.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / (n - 1);
+        if (n < 2) return { vals, valid: false, error: "Informe pelo menos 2 leituras numéricas." };
+        const mean = vals.reduce((sum, value) => sum + value, 0) / n;
+        const variance = vals.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (n - 1);
         const std = Math.sqrt(variance);
-        return { vals: vals, n: n, mean: mean, std: std, valid: std > 0 };
+        if (!Number.isFinite(mean) || !Number.isFinite(std) || std <= 0) {
+          return { vals, valid: false, error: "As leituras precisam ter desvio-padrão positivo e finito." };
+        }
+        return { vals, n, mean, std, valid: true };
       }
 
       function evaluate() {
@@ -1172,11 +1173,11 @@
         const measured = Math.max(0, Math.min(total, Number(state.ctqMeasured) || 0));
         const ctqPct = (measured / total) * 100;
 
-        const lie = Number(state.ppk.lie);
-        const lse = Number(state.ppk.lse);
+        const lie = state.ppk.lie;
+        const lse = state.ppk.lse;
         const rawStats = getRawStats();
-        const mean = (rawStats && rawStats.valid) ? rawStats.mean : Number(state.ppk.mean);
-        const std = (rawStats && rawStats.valid) ? rawStats.std : Number(state.ppk.std);
+        const mean = rawStats ? (rawStats.valid ? rawStats.mean : NaN) : state.ppk.mean;
+        const std = rawStats ? (rawStats.valid ? rawStats.std : NaN) : state.ppk.std;
 
         let pp = NaN, ppu = NaN, ppl = NaN, ppk = NaN, validPpk = false;
         let outOfSpec = 0;
@@ -1185,7 +1186,7 @@
           ppu = (lse - mean) / (3 * std);
           ppl = (mean - lie) / (3 * std);
           ppk = Math.min(ppu, ppl);
-          validPpk = true;
+          validPpk = [pp, ppu, ppl, ppk].every(Number.isFinite);
           if (rawStats && rawStats.valid) {
             outOfSpec = rawStats.vals.filter(function (v) { return v < lie || v > lse; }).length;
           }
@@ -1193,6 +1194,7 @@
 
         const counts = { A: 0, B: 0, C: 0, D: 0, ok: 0, restr: 0, pend: 0 };
         const aPend = [], bPend = [], otherPend = [], restrList = [];
+        const d2Validated = state.checks.D2?.status === "ok";
 
         BLOCKS.forEach(function (b) {
           b.items.forEach(function (it) {
@@ -1217,7 +1219,14 @@
           if (measured < total) reasons.push("CTQs incompletas: " + measured + "/" + total + " (" + fmt(ctqPct, 1) + "%).");
           if (bPend.length > 0) reasons.push("Bloco B pendente: " + bPend.join(", ") + ".");
         }
-        if (!validPpk) { decision = "NO-GO"; reasons.push("Parâmetros de Ppk inválidos."); }
+        if (!d2Validated) {
+          decision = "NO-GO";
+          reasons.push("Trava obrigatória D2 ainda não validada (poka-yoke ou MES).");
+        }
+        if (!validPpk) {
+          decision = "NO-GO";
+          reasons.push(rawStats && !rawStats.valid ? rawStats.error : "Parâmetros de Ppk inválidos.");
+        }
         else if (ppk < 1.0) { decision = "NO-GO"; reasons.push("Ppk crítico: " + fmt(ppk, 2) + " (< 1,00)."); }
 
         const nonCrit = counts.restr + otherPend.length;
@@ -1416,7 +1425,9 @@
       }
 
       function buildDiagnosis(ev) {
-        if (!ev.validPpk) return "Informe LIE < LSE e s > 0 (ou pelo menos 2 leituras no modo CSV) para gerar o diagnóstico.";
+        if (!ev.validPpk) return ev.rawStats && !ev.rawStats.valid
+          ? ev.rawStats.error
+          : "Informe LIE &lt; LSE e s &gt; 0 para gerar o diagnóstico.";
         const nom = (ev.lie + ev.lse) / 2;
         const delta = ev.mean - nom;
         const shiftText = Math.abs(delta) < 0.002 ? "centrada" : (delta > 0 ? "deslocada +" + fmt(delta, 3) + " mm p/ LSE" : "deslocada " + fmt(delta, 3) + " mm p/ LIE");
@@ -1510,9 +1521,10 @@
         if (ev.rawStats) {
           document.getElementById("rawMeta").textContent = ev.rawStats.valid
             ? "n = " + ev.rawStats.n + " · x̄ = " + fmt(ev.rawStats.mean, 3) + " · s = " + fmt(ev.rawStats.std, 3)
-            : "n = " + (ev.rawStats.vals ? ev.rawStats.vals.length : 0) + " (mín. 2 leituras)";
+            : ev.rawStats.error;
         }
 
+        document.getElementById("btnExportJson").disabled = !ev.validPpk;
         document.getElementById("diagBox").innerHTML = buildDiagnosis(ev);
         renderChart(ev);
 
@@ -1658,13 +1670,14 @@
 
         document.getElementById("btnExportJson").addEventListener("click", function () {
           const ev = evaluate();
+          if (!ev.validPpk) return;
           const payload = {
             schema_version: "1.1",
             exported_at: new Date().toISOString(),
             meta: state.meta,
             ctq: { total: ev.total, measured: ev.measured, coverage_pct: Number(ev.ctqPct.toFixed(2)) },
             ppk: {
-              lie: ev.lie, lse: ev.lse, mean: Number(ev.mean.toFixed(4)), std: Number(ev.std.toFixed(4)),
+              lie: ev.lie, lse: ev.lse, mean: ev.mean, std: ev.std,
               pp: ev.validPpk ? Number(ev.pp.toFixed(4)) : null,
               ppk: ev.validPpk ? Number(ev.ppk.toFixed(4)) : null
             },

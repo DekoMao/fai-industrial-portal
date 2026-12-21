@@ -144,7 +144,14 @@ def approve_dossier(dossier_id: int, action: ApprovalAction):
     item = database.get_dossier(dossier_id)
     if not item:
         raise HTTPException(status_code=404, detail="Pacote FAI não encontrado.")
-    decision = item["evaluation"]["decision"]
+    # Revalidate legacy dossiers under the current gate; do not rewrite their history.
+    saved = item["evaluation"]
+    decision = evaluate_fai(EvaluationRequest(
+        ctq_total=saved["ctq_total"],
+        ctq_measured=saved["ctq_measured"],
+        ppk=item["ppk"],
+        checks=item["checks"],
+    )).decision
     if decision == "NO-GO":
         raise HTTPException(
             status_code=409,

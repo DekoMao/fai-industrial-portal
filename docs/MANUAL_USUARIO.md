@@ -64,7 +64,7 @@ Cada critério traz uma etiqueta de referência industrial (`AS9102 Form 1/2/3`,
 1. **Cobertura de CTQs:** informe o **Total no desenho/PFMEA** e quantas possuem **medição objetiva validada** (não conte "OK visual" onde a característica é quantitativa).
 2. **Capacidade Preliminar (2 modos de entrada):**
    - **Resumo (x̄, s):** digite `LIE`, `LSE`, `Média (x̄)` e `Desvio-padrão (s)` quando já tiver os dados consolidados.
-   - **CSV / Leituras:** cole os valores brutos (separados por vírgula, espaço ou quebra de linha — aceita vírgula decimal como `12,05`), clique em **Importar CSV** ou teste com **Usar amostra 30 un.** O portal calcula `n`, `x̄`, `s`, `Pp`, `Ppl`, `Ppu`, `Ppk`, leituras fora da especificação e desenha o **histograma + curva LIE/LSE**.
+   - **CSV / Leituras:** cole os valores brutos (com ponto decimal se usar CSV separado por vírgulas; com vírgula decimal, separe as leituras por espaço, ponto e vírgula ou quebra de linha), clique em **Importar CSV** ou teste com **Usar amostra 30 un.** O portal calcula `n`, `x̄`, `s`, `Pp`, `Ppl`, `Ppu`, `Ppk`, leituras fora da especificação e desenha o **histograma + curva LIE/LSE**.
 
 **Como ler o diagnóstico automático (`Pp × Ppk`):**
 - **`Pp ≥ 1,33` e `Ppk < 1,33` (problema de centragem):** a dispersão cabe na tolerância, mas a média está deslocada. Priorize centralizar o processo antes de mexer no ferramental.
@@ -81,9 +81,9 @@ Mostra o veredito final, todos os motivos que geraram a decisão e o **Parecer T
 
 ## 4. Regras de decisão do Gate
 
-- **GO:** 100% dos blocos **A** e **B** concluídos, cobertura de CTQs em **100%**, `Ppk ≥ 1,33` e sem pendências críticas nos blocos **C/D**.
-- **GO COM RESTRIÇÃO:** blocos **A/B** e CTQs completos, `Ppk` entre `1,00` e `1,32` **ou** até **2** restrições/pendências nos blocos **C/D** (exige ação fechada e contenção antes de subir cadência).
-- **NO-GO:** qualquer pendência no bloco **A** ou **B**, cobertura de CTQs `< 100%`, `Ppk < 1,00`, dados inválidos (`LIE ≥ LSE` ou `s ≤ 0`) **ou** mais de 2 restrições/pendências em **C/D**.
+- **GO:** 100% dos blocos **A** e **B** concluídos, cobertura de CTQs em **100%**, `Ppk ≥ 1,33` e todos os critérios de **C/D** OK, incluindo a trava D2 validada.
+- **GO COM RESTRIÇÃO:** blocos **A/B** e CTQs completos, **D2 validada** e `Ppk ≥ 1,00`; aplica-se quando `Ppk < 1,33` ou há até **2** restrições/pendências não críticas em **C/D** (exige ação fechada e contenção antes de subir cadência).
+- **NO-GO:** qualquer pendência no bloco **A** ou **B**, cobertura de CTQs `< 100%`, trava **D2** não validada (obrigatória neste gate simulado), `Ppk < 1,00`, dados inválidos ou mais de 2 restrições/pendências em **C/D**. No modo bruto, leituras inválidas bloqueiam o Ppk e a exportação JSON; o resumo não é reaproveitado.
 
 ---
 

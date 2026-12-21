@@ -1,4 +1,4 @@
-const CACHE_NAME = "portal-fai-v1";
+const CACHE_NAME = "portal-fai-v2";
 const ASSETS = ["/", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

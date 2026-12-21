@@ -57,8 +57,23 @@ uvicorn app.main:app --reload --port 8000
 ## Testes automatizados
 
 ```bash
-python3 tests/test_api.py
+python3 -m pip install httpx
+PYTHONPATH=. python3 tests/test_api.py
 ```
+
+Para testar a demo em Chromium (Node.js e Playwright):
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node tests/test_demo.cjs
+```
+
+## Regras deste gate simulado
+
+- O modo CSV/Leituras calcula o Ppk só com os dados brutos selecionados. Uma série inválida gera NO-GO sem Ppk e bloqueia a exportação JSON até a correção. Use ponto decimal em CSV separado por vírgulas, ou vírgula decimal com valores separados por espaço, ponto e vírgula ou quebra de linha.
+- Neste exemplo, D2 (poka-yoke ou trava no MES) é obrigatório. Status pendente, com restrição ou ausente bloqueia a decisão; os demais critérios não foram reclassificados. Em um projeto real, defina as travas obrigatórias com base no risco e nos critérios do cliente.
+- A API reavalia o gate ao tentar aprovar, inclusive para dossiês antigos. Avaliações históricas e registros de auditoria não são reescritos.
 
 ## Limites técnicos explícitos
 

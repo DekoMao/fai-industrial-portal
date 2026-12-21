@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal FAI Industrial — Matriz de Prontidão &amp; Ppk</title>
+  <style>
+    :root {
+      --bg: #0f141b;
+      --surface: #151c25;
+      --surface-elevated: #1b2430;
+      --input: #0c1016;
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #7f8ea3;
+      --amber: #d98a26;
+      --amber-soft: rgba(217, 138, 38, 0.14);
+      --green: #388a66;
+      --green-text: #6ee7b7;
+      --green-soft: rgba(56, 138, 102, 0.14);
+      --red: #b94a48;
+      --red-text: #fca5a5;
+      --red-soft: rgba(185, 74, 72, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 138, 38, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .seg-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-switch button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-switch button:hover { color: var(--text); }
+    .seg-switch button.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    /* Calm Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 740px) { .summary-strip { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 460px) { .summary-strip { grid-template-columns: 1fr; } }
+
+    .sum-cell {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .sum-cell:last-child { border-right: none; }
+
+    .sum-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .gate-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .gate-go { color: var(--green-text); }
+    .gate-go .gate-dot { background: var(--green); }
+    .gate-warn { color: #f6ad55; }
+    .gate-warn .gate-dot { background: var(--amber); }
+    .gate-nogo { color: var(--red-text); }
+    .gate-nogo .gate-dot { background: var(--red); }
+
+    .sum-reason {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .sum-num {
+      font-size: 1.48rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sum-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    .mini-bar {
+      height: 3px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 99px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .mini-bar > span { display: block; height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    /* Compact Metadata Bar */
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin-bottom: 22px;
+      font-size: 0.82rem;
+    }
+    .meta-info { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text-2); }
+    .meta-info strong { color: var(--text); font-weight: 600; }
+    .meta-sep { color: var(--muted); }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--amber);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .meta-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin-top: -14px;
+      margin-bottom: 22px;
+    }
+    .meta-drawer.open { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.86rem;
+      font-family: var(--font);
+    }
+    .field textarea { min-height: 92px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--amber); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 0 12px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text-2); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--amber); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Filter Row */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .pill:hover { color: var(--text); border-color: var(--line-strong); }
+    .pill.active { background: var(--surface-elevated); color: var(--text); border-color: var(--line-strong); }
+
+    /* Accordion Checklist */
+    .block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .block-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .block-head:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .block-head-left { display: flex; align-items: center; gap: 12px; }
+
+    .block-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .block-title { font-size: 0.92rem; font-weight: 600; }
+    .block-sub { font-size: 0.75rem; color: var(--muted); }
+
+    .block-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .block-body {
+      display: none;
+      border-top: 1px solid var(--line);
+      padding: 4px 18px 12px;
+    }
+    .block.open .block-body { display: block; }
+
+    .item-row { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .item-row:last-child { border-bottom: none; padding-bottom: 4px; }
+
+    .item-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .item-info { flex: 1; min-width: 220px; }
+    .item-title { font-size: 0.87rem; font-weight: 600; color: var(--text); }
+    .item-ref {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .item-desc { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+    .item-controls { display: flex; align-items: center; gap: 8px; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.s-ok { background: var(--green-soft); color: var(--green-text); }
+    .seg button.s-restr { background: var(--amber-soft); color: #f6ad55; }
+    .seg button.s-pend { background: var(--red-soft); color: var(--red-text); }
+
+    .note-toggle {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      width: 29px;
+      height: 29px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .note-toggle:hover { color: var(--text); border-color: var(--line-strong); }
+    .note-toggle.has-note { color: var(--amber); border-color: rgba(217, 138, 38, 0.4); }
+
+    .note-area { display: none; margin-top: 9px; }
+    .note-area.open { display: block; }
+    .note-area input {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--line);
+      color: var(--text-2);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.79rem;
+      font-family: var(--font);
+    }
+    .note-area input:focus { outline: none; border-color: var(--amber); }
+
+    /* Tab 2: CTQ & Ppk */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { font-size: 0.92rem; font-weight: 700; margin-bottom: 12px; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .lbl { font-size: 0.7rem; color: var(--muted); }
+    .stat-box .val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .chart-wrap {
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+    .diag-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: var(--surface-elevated);
+      border-left: 3px solid var(--amber);
+      font-size: 0.8rem;
+      color: var(--text-2);
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Tab 3: Decision & Export */
+    .verdict-card {
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+    .verdict-card.go { border-color: rgba(56, 138, 102, 0.45); background: var(--green-soft); }
+    .verdict-card.warn { border-color: rgba(217, 138, 38, 0.45); background: var(--amber-soft); }
+    .verdict-card.nogo { border-color: rgba(185, 74, 72, 0.45); background: var(--red-soft); }
+    .verdict-card h2 { font-size: 1.02rem; margin-bottom: 6px; }
+    .verdict-card ul { padding-left: 18px; font-size: 0.84rem; color: var(--text-2); }
+    .verdict-card li { margin-bottom: 3px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #243040; }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #111827; }
+    .btn-primary:hover { background: #c2781b; border-color: #c2781b; }
+
+    pre.report {
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.79rem;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      line-height: 1.55;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+
+    /* Manual & Tutorial */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 740px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    .step-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.76rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .step-card h3 { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .step-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      margin-top: 8px;
+    }
+    .rules-table th, .rules-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .rules-table th {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .rules-table tr:last-child td { border-bottom: none; }
+    .code-line {
+      background: var(--input);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+    .help-icon {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .help-icon:hover { color: var(--amber); border-color: rgba(217, 138, 38, 0.45); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--amber);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .seg-switch, .tabs, .filter-row, .btn-row, .link-btn, .toast, .note-toggle { display: none !important; }
+      .panel, .block-body { display: block !important; }
+      .summary-strip, .card, .block, .verdict-card, .meta-bar { background: #fff !important; border-color: #cbd5e1 !important; color: #111 !important; }
+      .sum-num, .block-title, .item-title { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Bar -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Portal FAI Industrial</h1>
+          <span>Matriz de Prontidão &amp; Ppk · Evidência antes do ramp-up</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="seg-switch" role="group" aria-label="Cenários">
+          <button class="active" id="btnLoadSim" type="button">Simulação NO-GO</button>
+          <button id="btnLoadGo" type="button">Exemplo GO</button>
+          <button id="btnReset" type="button">Limpar</button>
+        </div>
+        <button class="help-icon" id="btnOpenHelp" type="button" title="Abrir Manual e Tutorial">?</button>
+      </div>
+    </header>
+
+    <!-- Calm Summary Strip -->
+    <section class="summary-strip" aria-label="Resumo do Gate FAI">
+      <div class="sum-cell">
+        <div class="sum-label">Decisão do Gate</div>
+        <div class="gate-pill" id="kpiGate"><span class="gate-dot"></span><span id="kpiGateText">—</span></div>
+        <div class="sum-reason" id="kpiGateSub"></div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">Cobertura CTQs</div>
+        <div class="sum-num" id="kpiCtq">—</div>
+        <div class="sum-sub" id="kpiCtqSub">0/0</div>
+        <div class="mini-bar"><span id="kpiCtqBar" style="width:0%"></span></div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">Ppk Preliminar</div>
+        <div class="sum-num" id="kpiPpk">—</div>
+        <div class="sum-sub" id="kpiPpkSub">Meta ≥ 1,33</div>
+        <div class="mini-bar"><span id="kpiPpkBar" style="width:0%"></span></div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">Matriz FAI</div>
+        <div class="sum-num" id="kpiMatrix">0/12</div>
+        <div class="sum-sub" id="kpiMatrixSub"></div>
+        <div class="mini-bar"><span id="kpiMatrixBar" style="width:0%"></span></div>
+      </div>
+    </section>
+
+    <!-- Compact Metadata Bar -->
+    <div class="meta-bar">
+      <div class="meta-info" id="metaSummary"></div>
+      <button class="link-btn" id="btnToggleMeta" type="button">Editar dados</button>
+    </div>
+
+    <div class="meta-drawer" id="metaDrawer">
+      <div class="form-grid">
+        <div class="field">
+          <label for="metaProduto">Produto / Conjunto</label>
+          <input id="metaProduto" type="text" placeholder="Ex.: Placas PCBAs + painel frontal" />
+        </div>
+        <div class="field">
+          <label for="metaCodigo">Código / Revisão (ECN)</label>
+          <input id="metaCodigo" type="text" placeholder="Ex.: PN-4420-REV03" />
+        </div>
+        <div class="field">
+          <label for="metaFornecedor">Linha / Fornecedor</label>
+          <input id="metaFornecedor" type="text" placeholder="Ex.: Linha NPI · Tier 2" />
+        </div>
+        <div class="field">
+          <label for="metaAmostra">Amostra piloto (un.)</label>
+          <input id="metaAmostra" type="number" min="1" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" data-tab="matriz" type="button">Matriz FAI</button>
+      <button class="tab-btn" role="tab" data-tab="ppk" type="button">CTQs &amp; Ppk</button>
+      <button class="tab-btn" role="tab" data-tab="resumo" type="button">Decisão &amp; Exportação</button>
+      <button class="tab-btn" role="tab" data-tab="manual" type="button">Manual &amp; Tutorial</button>
+    </nav>
+
+    <!-- Tab 1: Matriz -->
+    <section class="panel active" id="panel-matriz">
+      <div class="filter-row">
+        <div>
+          <button class="pill active" data-filter="ALL" type="button">Todos os blocos</button>
+          <button class="pill" data-filter="PEND" type="button">Só pendências</button>
+        </div>
+        <button class="link-btn" id="btnExpandAll" type="button">Expandir todos</button>
+      </div>
+      <div id="matrixContainer"></div>
+    </section>
+
+    <!-- Tab 2: CTQ & Ppk (with CSV/raw readings!) -->
+    <section class="panel" id="panel-ppk">
+      <div class="two-col">
+        <div class="card">
+          <h2>Cobertura de CTQs</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ctqTotal">Total no desenho/PFMEA</label>
+              <input id="ctqTotal" type="number" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="ctqMeasured">Com medição validada</label>
+              <input id="ctqMeasured" type="number" min="0" step="1" />
+            </div>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--muted); margin-top: 9px;" id="ctqFormula"></p>
+
+          <hr class="divider" />
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <h2 style="margin:0;">Capacidade Preliminar</h2>
+            <div class="seg-switch" role="group" aria-label="Modo de entrada Ppk">
+              <button id="modeSummary" class="active" type="button">Resumo (x̄, s)</button>
+              <button id="modeRaw" type="button">CSV / Leituras</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="ppkLie">LIE (mm)</label>
+              <input id="ppkLie" type="number" step="0.001" />
+            </div>
+            <div class="field">
+              <label for="ppkLse">LSE (mm)</label>
+              <input id="ppkLse" type="number" step="0.001" />
+            </div>
+          </div>
+
+          <div id="wrapSummaryMode" class="form-grid">
+            <div class="field">
+              <label for="ppkMean">Média x̄ (mm)</label>
+              <input id="ppkMean" type="number" step="0.001" />
+            </div>
+            <div class="field">
+              <label for="ppkStd">Desvio-padrão s (mm)</label>
+              <input id="ppkStd" type="number" min="0.0001" step="0.001" />
+            </div>
+          </div>
+
+          <div id="wrapRawMode" style="display:none;">
+            <div class="field">
+              <label for="rawValues">Cole as medições (vírgula, espaço ou linha; aceita 12,05)</label>
+              <textarea id="rawValues" placeholder="Ex.: 12.04, 12.06, 12.08, 12.03..."></textarea>
+            </div>
+            <div class="file-row">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <label for="csvFile" class="link-btn" style="padding:0; cursor:pointer;">Importar CSV</label>
+                <input id="csvFile" type="file" accept=".csv,.txt" style="display:none;" />
+                <button class="link-btn" id="btnLoadSample30" type="button" style="padding:0;">Usar amostra 30 un.</button>
+              </div>
+              <span id="rawMeta" style="font-size:0.75rem; color:var(--muted);">n = 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Distribuição, Histograma &amp; Diagnóstico</h2>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="lbl">Pp</div>
+              <div class="val" id="outPp">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">Ppl</div>
+              <div class="val" id="outPpl">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">Ppu</div>
+              <div class="val" id="outPpu">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">Ppk</div>
+              <div class="val" id="outPpk">—</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="specChart" viewBox="0 0 540 215" role="img" aria-label="Curva do processo e histograma entre LIE e LSE"></svg>
+          </div>
+
+          <div class="diag-box" id="diagBox"></div>
+          <p style="font-size:0.74rem; color:var(--muted); margin-top:10px;">
+            Limite técnico: amostra pequena (ex.: 30 un.) atua como triagem inicial. Em múltiplas cavidades ou assimetria forte, estratifique antes de liberar.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Decisão & Exportação -->
+    <section class="panel" id="panel-resumo">
+      <div class="verdict-card" id="verdictBox">
+        <h2 id="verdictTitle">Decisão: —</h2>
+        <ul id="verdictReasons"></ul>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 style="margin:0;">Parecer Técnico</h2>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnCopyReport" type="button">Copiar parecer</button>
+            <button class="btn" id="btnExportJson" type="button">Exportar JSON</button>
+            <button class="btn" id="btnPrint" type="button">Imprimir / PDF</button>
+          </div>
+        </div>
+        <pre class="report" id="reportPreview"></pre>
+      </div>
+    </section>
+
+    <!-- Tab 4: Manual & Tutorial -->
+    <section class="panel" id="panel-manual">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Tutorial rápido — como usar em 3 passos</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div>
+              <span class="step-num">1</span>
+              <h3>Avalie os 4 blocos</h3>
+              <p>Marque cada critério como <strong>OK</strong>, <strong>Restr.</strong> ou <strong>Pend.</strong> Clique no ícone de comentário para registrar evidência, responsável ou prazo. Use <strong>Só pendências</strong> em reuniões de gate.</p>
+            </div>
+            <button class="btn" id="tutGoMatriz" type="button">Ir para Matriz FAI</button>
+          </div>
+          <div class="step-card">
+            <div>
+              <span class="step-num">2</span>
+              <h3>Meça CTQs e Ppk</h3>
+              <p>Informe quantas CTQs têm medição objetiva (sem contar “OK visual”) e calcule a capacidade no modo <strong>Resumo (x̄, s)</strong> ou colando leituras brutas / <strong>CSV</strong> para ver o histograma.</p>
+            </div>
+            <button class="btn" id="tutGoPpk" type="button">Testar amostra 30 un.</button>
+          </div>
+          <div class="step-card">
+            <div>
+              <span class="step-num">3</span>
+              <h3>Emita a decisão</h3>
+              <p>Confira o motivo exato de qualquer bloqueio e copie o <strong>Parecer Técnico</strong>, exporte o <strong>JSON</strong> (compatível com a API) ou use <strong>Imprimir / PDF</strong> para arquivar no QMS.</p>
+            </div>
+            <button class="btn btn-primary" id="tutGoResumo" type="button">Ver Decisão &amp; Exportar</button>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted);">
+          Dica: os dados ficam salvos automaticamente neste navegador. Use <strong>Editar dados</strong> no topo para alterar produto, revisão (ECN), fornecedor e tamanho da amostra.
+        </p>
+      </div>
+
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="card">
+          <h2>Regras de decisão do Gate</h2>
+          <table class="rules-table">
+            <thead>
+              <tr><th>Decisão</th><th>Condição objetiva</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--green-text);">GO</strong></td>
+                <td>Blocos A e B 100% OK, CTQs 100%, Ppk ≥ 1,33 e sem pendências em C/D.</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#f6ad55;">GO c/ restrição</strong></td>
+                <td>A/B e CTQs 100%, Ppk entre 1,00 e 1,32 ou até 2 restrições/pendências em C/D.</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--red-text);">NO-GO</strong></td>
+                <td>Qualquer pendência em A ou B, CTQs &lt; 100%, Ppk &lt; 1,00, dados inválidos ou &gt; 2 itens em C/D.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Como ler Pp × Ppk</h2>
+          <table class="rules-table">
+            <thead>
+              <tr><th>Cenário</th><th>Ação recomendada</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pp ≥ 1,33 e Ppk &lt; 1,33</strong></td>
+                <td>Dispersão cabe na tolerância, mas a média está deslocada. Centralize o processo antes de mexer no ferramental.</td>
+              </tr>
+              <tr>
+                <td><strong>Pp &lt; 1,33</strong></td>
+                <td>Variação larga demais para os limites LIE/LSE. Reduza variação de processo ou medição (MSA).</td>
+              </tr>
+              <tr>
+                <td><strong>Pp ≥ 1,33 e Ppk ≥ 1,33</strong></td>
+                <td>Processo estreito e bem centrado dentro da especificação.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>GitHub Pages &amp; Docker on-premise</h2>
+          <p style="font-size:0.8rem; color:var(--text-2); margin-bottom:6px;">
+            <strong>Demo estática (GitHub Pages):</strong> ative em <em>Settings → Pages → Branch <code>main</code> / <code>docs</code></em>.
+          </p>
+          <p style="font-size:0.8rem; color:var(--text-2);">
+            <strong>Edição fábrica (FastAPI + Docker):</strong> trava <code>HTTP 409</code> contra aprovação de <code>NO-GO</code>, SQLite WAL e trilha de auditoria.
+          </p>
+          <div class="code-line">cp .env.example .env &amp;&amp; docker compose up -d --build</div>
+        </div>
+
+        <div class="card">
+          <h2>Limites técnicos e referências</h2>
+          <ul style="padding-left:18px; font-size:0.8rem; color:var(--text-2); line-height:1.55;">
+            <li>Amostra pequena (ex.: 30 un.) atua como <strong>triagem inicial</strong>; não substitui estudos em múltiplos lotes e turnos.</li>
+            <li><code>Pp</code>/<code>Ppk</code> pressupõem normalidade aproximada. Em múltiplas cavidades, estratifique os dados antes de decidir.</li>
+            <li>O portal organiza evidências (<code>AS9102 Form 1–3</code>, <code>PPAP</code>, <code>MSA</code>, <code>MES</code>), mas não substitui certificação ISO/IATF ou validação formal de cliente.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Portal FAI Industrial · Wanderley Uchôa</span>
+      <span>A qualidade é construída, não inspecionada.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "portal_fai_demo_v3";
+
+      const BLOCKS = [
+        {
+          id: "A",
+          title: "Configuração e documentação",
+          rule: "Crítico · trava NO-GO",
+          items: [
+            { id: "A1", ref: "AS9102 Form 1", title: "Revisão vigente alinhada", desc: "Desenho, BOM, PFMEA e Plano de Controle na mesma revisão." },
+            { id: "A2", ref: "Balloon", title: "Balão de desenho completo", desc: "Todas as características dimensionais e funcionais numeradas." },
+            { id: "A3", ref: "ECN", title: "Fluxo de ECN congelado", desc: "Mudanças congeladas durante a janela do piloto." }
+          ]
+        },
+        {
+          id: "B",
+          title: "Cobertura de CTQs e evidência",
+          rule: "Crítico · trava NO-GO",
+          items: [
+            { id: "B1", ref: "Form 3", title: "CTQs com medição objetiva", desc: "Sem campo 'OK' onde a característica é quantitativa." },
+            { id: "B2", ref: "Digital", title: "Laudos exportados da bancada", desc: "AOI, ICT ou teste funcional sem redigitação manual." },
+            { id: "B3", ref: "Form 2", title: "Certificados de lote/material", desc: "Rastreabilidade de fornecedor crítico anexada." }
+          ]
+        },
+        {
+          id: "C",
+          title: "Instrumento e estabilidade",
+          rule: "Estatística preliminar",
+          items: [
+            { id: "C1", ref: "MSA", title: "Calibração e MSA verificados", desc: "Instrumentos válidos e adequados à tolerância." },
+            { id: "C2", ref: "PPAP", title: "Ppk preliminar registrado", desc: "Calculado para as CTQs mensuráveis mais sensíveis." },
+            { id: "C3", ref: "Centragem", title: "Centragem da média avaliada", desc: "Análise de deslocamento em relação a LIE/LSE." }
+          ]
+        },
+        {
+          id: "D",
+          title: "Travas de chão de fábrica",
+          rule: "Contenção & escala",
+          items: [
+            { id: "D1", ref: "Turno", title: "Instrução validada no turno", desc: "Testada com operadores reais, não só engenharia." },
+            { id: "D2", ref: "MES", title: "Poka-yoke ou trava no MES", desc: "Impede avanço sem leitura ou com revisão divergente." },
+            { id: "D3", ref: "CAPA", title: "Plano de reação e ramp-up", desc: "Critério claro de parada, dono e degraus de cadência." }
+          ]
+        }
+      ];
+
+      // Amostra simulada de 30 medições (média ~12,06 mm, s ~0,034 mm)
+      const SAMPLE_30 = [
+        12.01, 12.02, 12.03, 12.04, 12.05, 12.06, 12.07, 12.08, 12.09, 12.10,
+        12.02, 12.03, 12.04, 12.05, 12.06, 12.06, 12.07, 12.08, 12.11, 12.12,
+        12.00, 12.04, 12.05, 12.06, 12.07, 12.08, 12.09, 12.10, 12.11, 12.06
+      ];
+
+      function simState() {
+        return {
+          preset: "sim",
+          ppkMode: "summary",
+          meta: { produto: "Placas PCBAs + painel frontal", codigo: "PN-4420-REV03", fornecedor: "Linha NPI · Tier 2", amostra: 30 },
+          ctqTotal: 20,
+          ctqMeasured: 13,
+          ppk: { lie: 11.85, lse: 12.15, mean: 12.06, std: 0.034 },
+          rawText: "",
+          checks: {
+            A1: { status: "ok", note: "Revisão 03 confirmada." },
+            A2: { status: "ok", note: "20 balões numerados." },
+            A3: { status: "ok", note: "Janela congelada." },
+            B1: { status: "pend", note: "7 CTQs apenas como OK visual." },
+            B2: { status: "ok", note: "Export direto da bancada." },
+            B3: { status: "ok", note: "Certificado anexado." },
+            C1: { status: "ok", note: "Calibração vigente." },
+            C2: { status: "ok", note: "Ranhura principal calculada." },
+            C3: { status: "pend", note: "Média deslocada p/ LSE (12,06 mm)." },
+            D1: { status: "restr", note: "IT em revisão provisória." },
+            D2: { status: "pend", note: "Trava não testada no turno." },
+            D3: { status: "ok", note: "Plano de reação pronto." }
+          }
+        };
+      }
+
+      function goState() {
+        const s = simState();
+        s.preset = "go";
+        s.meta.codigo = "PN-4420-REV04";
+        s.ctqMeasured = 20;
+        s.ppk = { lie: 11.85, lse: 12.15, mean: 12.00, std: 0.032 };
+        s.rawText = "";
+        Object.keys(s.checks).forEach(function (k) { s.checks[k] = { status: "ok", note: "" }; });
+        return s;
+      }
+
+      function emptyState() {
+        const checks = {};
+        BLOCKS.forEach(function (b) { b.items.forEach(function (it) { checks[it.id] = { status: "pend", note: "" }; }); });
+        return {
+          preset: "empty",
+          ppkMode: "summary",
+          meta: { produto: "Novo conjunto", codigo: "REV01", fornecedor: "Definir linha", amostra: 30 },
+          ctqTotal: 20,
+          ctqMeasured: 0,
+          ppk: { lie: 11.85, lse: 12.15, mean: 12.00, std: 0.034 },
+          rawText: "",
+          checks: checks
+        };
+      }
+
+      let state = loadState();
+      let filterMode = "ALL";
+      let openBlocks = { A: false, B: true, C: false, D: false };
+      let openNotes = {};
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return simState();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 2000);
+      }
+
+      function fmt(v, d) {
+        return Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "—";
+      }
+
+      function parseMeasurements(text) {
+        if (!text) return [];
+        const vals = [];
+        // Better universal parser: handle both "12.05, 12.06" and "12,05\n12,06"
+        const parts = text.trim().split(/[\s;]+|,(?=\s*-?\d+(?:[.,]\d+)?(?:\s|,|;|$))/);
+        parts.forEach(function (tok) {
+          let t = tok.trim();
+          if (!t) return;
+          if (/^-?\d+,\d+$/.test(t)) t = t.replace(",", ".");
+          const num = parseFloat(t);
+          if (Number.isFinite(num)) vals.push(num);
+        });
+        return vals;
+      }
+
+      function getRawStats() {
+        if (state.ppkMode !== "raw") return null;
+        const vals = parseMeasurements(state.rawText);
+        if (vals.length < 2) return { vals: vals, valid: false };
+        const n = vals.length;
+        const mean = vals.reduce(function (a, b) { return a + b; }, 0) / n;
+        const variance = vals.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / (n - 1);
+        const std = Math.sqrt(variance);
+        return { vals: vals, n: n, mean: mean, std: std, valid: std > 0 };
+      }
+
+      function evaluate() {
+        const total = Math.max(1, Number(state.ctqTotal) || 1);
+        const measured = Math.max(0, Math.min(total, Number(state.ctqMeasured) || 0));
+        const ctqPct = (measured / total) * 100;
+
+        const lie = Number(state.ppk.lie);
+        const lse = Number(state.ppk.lse);
+        const rawStats = getRawStats();
+        const mean = (rawStats && rawStats.valid) ? rawStats.mean : Number(state.ppk.mean);
+        const std = (rawStats && rawStats.valid) ? rawStats.std : Number(state.ppk.std);
+
+        let pp = NaN, ppu = NaN, ppl = NaN, ppk = NaN, validPpk = false;
+        let outOfSpec = 0;
+        if (Number.isFinite(lie) && Number.isFinite(lse) && Number.isFinite(mean) && Number.isFinite(std) && std > 0 && lse > lie) {
+          pp = (lse - lie) / (6 * std);
+          ppu = (lse - mean) / (3 * std);
+          ppl = (mean - lie) / (3 * std);
+          ppk = Math.min(ppu, ppl);
+          validPpk = true;
+          if (rawStats && rawStats.valid) {
+            outOfSpec = rawStats.vals.filter(function (v) { return v < lie || v > lse; }).length;
+          }
+        }
+
+        const counts = { A: 0, B: 0, C: 0, D: 0, ok: 0, restr: 0, pend: 0 };
+        const aPend = [], bPend = [], otherPend = [], restrList = [];
+
+        BLOCKS.forEach(function (b) {
+          b.items.forEach(function (it) {
+            const st = (state.checks[it.id] && state.checks[it.id].status) || "pend";
+            if (st === "ok") { counts[b.id]++; counts.ok++; }
+            else if (st === "restr") { counts.restr++; restrList.push(it.id); }
+            else {
+              counts.pend++;
+              if (b.id === "A") aPend.push(it.id);
+              else if (b.id === "B") bPend.push(it.id);
+              else otherPend.push(it.id);
+            }
+          });
+        });
+
+        let decision = "GO";
+        const reasons = [];
+
+        if (aPend.length > 0) { decision = "NO-GO"; reasons.push("Bloco A pendente: " + aPend.join(", ") + "."); }
+        if (bPend.length > 0 || measured < total) {
+          decision = "NO-GO";
+          if (measured < total) reasons.push("CTQs incompletas: " + measured + "/" + total + " (" + fmt(ctqPct, 1) + "%).");
+          if (bPend.length > 0) reasons.push("Bloco B pendente: " + bPend.join(", ") + ".");
+        }
+        if (!validPpk) { decision = "NO-GO"; reasons.push("Parâmetros de Ppk inválidos."); }
+        else if (ppk < 1.0) { decision = "NO-GO"; reasons.push("Ppk crítico: " + fmt(ppk, 2) + " (< 1,00)."); }
+
+        const nonCrit = counts.restr + otherPend.length;
+        if (decision !== "NO-GO") {
+          if (ppk < 1.33) { decision = "GO COM RESTRIÇÃO"; reasons.push("Ppk entre 1,00 e 1,32 (" + fmt(ppk, 2) + "): exige contenção."); }
+          if (nonCrit > 2) { decision = "NO-GO"; reasons.push("Mais de 2 restrições/pendências nos blocos C/D (" + nonCrit + ")."); }
+          else if (nonCrit > 0) { decision = "GO COM RESTRIÇÃO"; reasons.push("Ações antes da escala: " + restrList.concat(otherPend).join(", ") + "."); }
+        } else if (otherPend.length > 0) {
+          reasons.push("Pendências em C/D: " + otherPend.join(", ") + ".");
+        }
+
+        if (decision === "GO") {
+          reasons.push("Blocos A/B completos, CTQs 100%, Ppk ≥ 1,33 e travas D validadas.");
+        }
+
+        return { total, measured, ctqPct, lie, lse, mean, std, pp, ppu, ppl, ppk, validPpk, rawStats, outOfSpec, counts, decision, reasons };
+      }
+
+      function renderMeta() {
+        const m = state.meta;
+        document.getElementById("metaSummary").innerHTML =
+          "<span><strong>" + (m.produto || "—") + "</strong></span>" +
+          "<span class='meta-sep'>·</span><span>" + (m.codigo || "—") + "</span>" +
+          "<span class='meta-sep'>·</span><span>" + (m.fornecedor || "—") + "</span>" +
+          "<span class='meta-sep'>·</span><span>" + (m.amostra || 0) + " un.</span>";
+      }
+
+      function renderMatrix() {
+        const container = document.getElementById("matrixContainer");
+        container.innerHTML = "";
+        const ev = evaluate();
+        let any = false;
+
+        BLOCKS.forEach(function (b) {
+          const items = b.items.filter(function (it) {
+            if (filterMode === "ALL") return true;
+            return ((state.checks[it.id] && state.checks[it.id].status) || "pend") !== "ok";
+          });
+          if (filterMode === "PEND" && items.length === 0) return;
+          any = true;
+
+          const isOpen = openBlocks[b.id] || filterMode === "PEND";
+          const wrap = document.createElement("div");
+          wrap.className = "block" + (isOpen ? " open" : "");
+
+          const okCount = ev.counts[b.id];
+          const head = document.createElement("button");
+          head.type = "button";
+          head.className = "block-head";
+          head.innerHTML =
+            "<div class='block-head-left'>" +
+              "<span class='block-letter'>" + b.id + "</span>" +
+              "<div><div class='block-title'>" + b.title + "</div><div class='block-sub'>" + b.rule + "</div></div>" +
+            "</div>" +
+            "<div class='block-head-right'>" +
+              "<span style='color:" + (okCount === 3 ? "var(--green-text)" : "var(--muted)") + "'>" + okCount + "/3 OK</span>" +
+              "<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' style='transform:rotate(" + (isOpen ? 180 : 0) + "deg);transition:transform 0.15s'><polyline points='6 9 12 15 18 9'></polyline></svg>" +
+            "</div>";
+          head.addEventListener("click", function () { openBlocks[b.id] = !openBlocks[b.id]; renderMatrix(); });
+          wrap.appendChild(head);
+
+          const body = document.createElement("div");
+          body.className = "block-body";
+
+          items.forEach(function (it) {
+            const entry = state.checks[it.id] || { status: "pend", note: "" };
+            const row = document.createElement("div");
+            row.className = "item-row";
+
+            const main = document.createElement("div");
+            main.className = "item-main";
+            const info = document.createElement("div");
+            info.className = "item-info";
+            info.innerHTML = "<div class='item-title'>" + it.id + " · " + it.title + "<span class='item-ref'>" + it.ref + "</span></div><div class='item-desc'>" + it.desc + "</div>";
+
+            const controls = document.createElement("div");
+            controls.className = "item-controls";
+            const seg = document.createElement("div");
+            seg.className = "seg";
+            [
+              { k: "ok", lbl: "OK", cls: "s-ok" },
+              { k: "restr", lbl: "Restr.", cls: "s-restr" },
+              { k: "pend", lbl: "Pend.", cls: "s-pend" }
+            ].forEach(function (opt) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.textContent = opt.lbl;
+              if (entry.status === opt.k) btn.className = opt.cls;
+              btn.addEventListener("click", function () {
+                state.checks[it.id] = { status: opt.k, note: entry.note || "" };
+                state.preset = "custom";
+                saveState(); renderMatrix(); renderSummary(); syncPresetButtons();
+              });
+              seg.appendChild(btn);
+            });
+
+            const noteBtn = document.createElement("button");
+            noteBtn.type = "button";
+            noteBtn.className = "note-toggle" + (entry.note ? " has-note" : "");
+            noteBtn.title = "Evidência / observação";
+            noteBtn.innerHTML = "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'></path></svg>";
+            noteBtn.addEventListener("click", function () { openNotes[it.id] = !openNotes[it.id]; renderMatrix(); });
+
+            controls.appendChild(seg);
+            controls.appendChild(noteBtn);
+            main.appendChild(info);
+            main.appendChild(controls);
+            row.appendChild(main);
+
+            const noteArea = document.createElement("div");
+            noteArea.className = "note-area" + (openNotes[it.id] ? " open" : "");
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.placeholder = "Evidência, nº do relatório ou responsável...";
+            inp.value = entry.note || "";
+            inp.addEventListener("input", function (e) {
+              state.checks[it.id] = { status: (state.checks[it.id] || {}).status || "pend", note: e.target.value };
+              saveState(); renderReport();
+            });
+            noteArea.appendChild(inp);
+            row.appendChild(noteArea);
+            body.appendChild(row);
+          });
+
+          wrap.appendChild(body);
+          container.appendChild(wrap);
+        });
+
+        if (!any) {
+          container.innerHTML = "<div class='card' style='text-align:center;color:var(--green-text);'>Nenhuma pendência aberta nos 4 blocos.</div>";
+        }
+      }
+
+      function renderChart(ev) {
+        const svg = document.getElementById("specChart");
+        if (!ev.validPpk) {
+          svg.innerHTML = "<text x='270' y='108' text-anchor='middle' fill='#7f8ea3' font-size='13'>Informe LIE &lt; LSE e s &gt; 0 (ou ≥ 2 leituras)</text>";
+          return;
+        }
+        const W = 540, padL = 36, padR = 36, baseY = 170;
+        const span = ev.lse - ev.lie;
+        const minX = Math.min(ev.lie, ev.mean - 3.6 * ev.std) - span * 0.14;
+        const maxX = Math.max(ev.lse, ev.mean + 3.6 * ev.std) + span * 0.14;
+        const sx = function (x) { return padL + ((x - minX) / (maxX - minX)) * (W - padL - padR); };
+
+        // Optional histogram when raw readings are loaded
+        let histSvg = "";
+        if (ev.rawStats && ev.rawStats.valid && ev.rawStats.vals.length >= 2) {
+          const vals = ev.rawStats.vals;
+          const bins = Math.min(10, Math.max(5, Math.round(Math.sqrt(vals.length))));
+          const bMin = Math.min.apply(null, vals);
+          const bMax = Math.max.apply(null, vals);
+          const bw = (bMax - bMin) / bins || 0.01;
+          const counts = new Array(bins).fill(0);
+          vals.forEach(function (v) {
+            const idx = Math.min(bins - 1, Math.floor((v - bMin) / bw));
+            counts[idx]++;
+          });
+          const maxC = Math.max.apply(null, counts) || 1;
+          counts.forEach(function (c, i) {
+            const x0 = sx(bMin + i * bw);
+            const x1 = sx(bMin + (i + 1) * bw);
+            const h = (c / maxC) * 102;
+            histSvg += "<rect x='" + x0.toFixed(1) + "' y='" + (baseY - h).toFixed(1) + "' width='" + Math.max(2, x1 - x0 - 2).toFixed(1) + "' height='" + h.toFixed(1) + "' fill='rgba(148,163,184,0.28)' rx='2'/>";
+          });
+        }
+
+        const peak = 1 / (ev.std * Math.sqrt(2 * Math.PI));
+        const pts = [];
+        for (let i = 0; i <= 100; i++) {
+          const x = minX + (i / 100) * (maxX - minX);
+          const z = (x - ev.mean) / ev.std;
+          const y = baseY - (Math.exp(-0.5 * z * z) / (ev.std * Math.sqrt(2 * Math.PI)) / peak) * 116;
+          pts.push((i === 0 ? "M" : "L") + sx(x).toFixed(1) + "," + y.toFixed(1));
+        }
+        const path = pts.join(" ");
+        const fill = path + " L" + sx(maxX).toFixed(1) + "," + baseY + " L" + sx(minX).toFixed(1) + "," + baseY + " Z";
+        const nom = (ev.lie + ev.lse) / 2;
+        const color = ev.ppk >= 1.33 ? "#388a66" : (ev.ppk >= 1.0 ? "#d98a26" : "#b94a48");
+        const fillCol = ev.ppk >= 1.33 ? "rgba(56,138,102,0.16)" : (ev.ppk >= 1.0 ? "rgba(217,138,38,0.16)" : "rgba(185,74,72,0.18)");
+
+        svg.innerHTML =
+          "<rect x='" + sx(ev.lie).toFixed(1) + "' y='34' width='" + Math.max(2, sx(ev.lse) - sx(ev.lie)).toFixed(1) + "' height='" + (baseY - 34) + "' fill='rgba(148,163,184,0.05)'/>" +
+          histSvg +
+          "<line x1='20' y1='" + baseY + "' x2='" + (W - 20) + "' y2='" + baseY + "' stroke='rgba(148,163,184,0.35)' stroke-width='1.2'/>" +
+          "<path d='" + fill + "' fill='" + fillCol + "'/>" +
+          "<path d='" + path + "' fill='none' stroke='" + color + "' stroke-width='2.2'/>" +
+          "<line x1='" + sx(ev.lie).toFixed(1) + "' y1='26' x2='" + sx(ev.lie).toFixed(1) + "' y2='" + baseY + "' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='4,4'/>" +
+          "<text x='" + sx(ev.lie).toFixed(1) + "' y='18' text-anchor='middle' fill='#cbd5e1' font-size='11' font-weight='600'>LIE " + fmt(ev.lie, 2) + "</text>" +
+          "<line x1='" + sx(ev.lse).toFixed(1) + "' y1='26' x2='" + sx(ev.lse).toFixed(1) + "' y2='" + baseY + "' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='4,4'/>" +
+          "<text x='" + sx(ev.lse).toFixed(1) + "' y='18' text-anchor='middle' fill='#cbd5e1' font-size='11' font-weight='600'>LSE " + fmt(ev.lse, 2) + "</text>" +
+          "<line x1='" + sx(nom).toFixed(1) + "' y1='40' x2='" + sx(nom).toFixed(1) + "' y2='" + baseY + "' stroke='#64748b' stroke-dasharray='2,3'/>" +
+          "<text x='" + sx(nom).toFixed(1) + "' y='" + (baseY + 18) + "' text-anchor='middle' fill='#7f8ea3' font-size='10'>Nom " + fmt(nom, 2) + "</text>" +
+          "<line x1='" + sx(ev.mean).toFixed(1) + "' y1='42' x2='" + sx(ev.mean).toFixed(1) + "' y2='" + baseY + "' stroke='" + color + "' stroke-width='2'/>" +
+          "<text x='" + sx(ev.mean).toFixed(1) + "' y='" + (baseY + 35) + "' text-anchor='middle' fill='#f1f5f9' font-size='11' font-weight='700'>x̄ = " + fmt(ev.mean, 3) + "</text>";
+      }
+
+      function buildDiagnosis(ev) {
+        if (!ev.validPpk) return "Informe LIE < LSE e s > 0 (ou pelo menos 2 leituras no modo CSV) para gerar o diagnóstico.";
+        const nom = (ev.lie + ev.lse) / 2;
+        const delta = ev.mean - nom;
+        const shiftText = Math.abs(delta) < 0.002 ? "centrada" : (delta > 0 ? "deslocada +" + fmt(delta, 3) + " mm p/ LSE" : "deslocada " + fmt(delta, 3) + " mm p/ LIE");
+
+        let msg = "";
+        if (ev.pp >= 1.33 && ev.ppk < 1.33) {
+          msg = "<strong>Diagnóstico (centragem):</strong> a dispersão cabe na tolerância (Pp = " + fmt(ev.pp, 2) + "), mas a média está " + shiftText + " (Ppk = " + fmt(ev.ppk, 2) + "). Priorize ajuste de centragem antes de alterar o ferramental.";
+        } else if (ev.pp < 1.33) {
+          msg = "<strong>Diagnóstico (variação):</strong> a dispersão está larga para a tolerância (Pp = " + fmt(ev.pp, 2) + ", Ppk = " + fmt(ev.ppk, 2) + "). Reduza variação de processo/medição antes de liberar escala.";
+        } else {
+          msg = "<strong>Diagnóstico:</strong> processo estreito e bem posicionado (Pp = " + fmt(ev.pp, 2) + ", Ppk = " + fmt(ev.ppk, 2) + ", média " + shiftText + ").";
+        }
+        if (ev.rawStats && ev.rawStats.valid) {
+          msg += " Leituras fora da especificação: <strong>" + ev.outOfSpec + "/" + ev.rawStats.n + "</strong>.";
+        }
+        return msg;
+      }
+
+      function buildReport(ev) {
+        const lines = [
+          "PARECER FAI — PORTAL FAI INDUSTRIAL",
+          "Produto: " + (state.meta.produto || "—") + " | Código: " + (state.meta.codigo || "—"),
+          "Linha/Fornecedor: " + (state.meta.fornecedor || "—") + " | Amostra: " + (state.meta.amostra || 0) + " un.",
+          "",
+          "DECISÃO: " + ev.decision
+        ];
+        ev.reasons.forEach(function (r) { lines.push("• " + r); });
+        lines.push("");
+        lines.push("CTQs: " + ev.measured + "/" + ev.total + " (" + fmt(ev.ctqPct, 1) + "%)");
+        lines.push("Capacidade: " + (ev.validPpk ? "Pp=" + fmt(ev.pp, 2) + " | Ppl=" + fmt(ev.ppl, 2) + " | Ppu=" + fmt(ev.ppu, 2) + " | Ppk=" + fmt(ev.ppk, 2) : "inválida"));
+        lines.push("Matriz: " + ev.counts.ok + "/12 OK");
+        lines.push("");
+        BLOCKS.forEach(function (b) {
+          b.items.forEach(function (it) {
+            const c = state.checks[it.id] || { status: "pend", note: "" };
+            const lbl = c.status === "ok" ? "OK" : (c.status === "restr" ? "RESTR" : "PEND");
+            lines.push("[" + lbl + "] " + it.id + " (" + it.ref + ") " + it.title + (c.note ? " — " + c.note : ""));
+          });
+        });
+        lines.push("");
+        lines.push("Limitações: amostra pequena serve como triagem inicial; valide normalidade e MSA em múltiplos lotes.");
+        return lines.join("\n");
+      }
+
+      function renderReport() {
+        document.getElementById("reportPreview").textContent = buildReport(evaluate());
+      }
+
+      function renderPpkMode() {
+        const isRaw = state.ppkMode === "raw";
+        document.getElementById("modeSummary").classList.toggle("active", !isRaw);
+        document.getElementById("modeRaw").classList.toggle("active", isRaw);
+        document.getElementById("wrapSummaryMode").style.display = isRaw ? "none" : "grid";
+        document.getElementById("wrapRawMode").style.display = isRaw ? "block" : "none";
+      }
+
+      function renderSummary() {
+        const ev = evaluate();
+        const cls = ev.decision === "GO" ? "go" : (ev.decision === "NO-GO" ? "nogo" : "warn");
+
+        document.getElementById("kpiGate").className = "gate-pill gate-" + cls;
+        document.getElementById("kpiGateText").textContent = ev.decision;
+        document.getElementById("kpiGateSub").textContent = ev.reasons[0] || "";
+
+        document.getElementById("kpiCtq").textContent = fmt(ev.ctqPct, 1) + "%";
+        document.getElementById("kpiCtqSub").textContent = ev.measured + " de " + ev.total + " medidas";
+        const ctqBar = document.getElementById("kpiCtqBar");
+        ctqBar.style.width = Math.min(100, ev.ctqPct).toFixed(1) + "%";
+        ctqBar.style.background = ev.ctqPct >= 100 ? "var(--green)" : (ev.ctqPct >= 85 ? "var(--amber)" : "var(--red)");
+
+        document.getElementById("kpiPpk").textContent = ev.validPpk ? fmt(ev.ppk, 2) : "—";
+        document.getElementById("kpiPpkSub").textContent = !ev.validPpk ? "Inválido" : (ev.ppk >= 1.33 ? "Estável (≥ 1,33)" : (ev.ppk >= 1.0 ? "Atenção" : "Crítico (< 1,00)"));
+        const ppkBar = document.getElementById("kpiPpkBar");
+        ppkBar.style.width = ev.validPpk ? Math.min(100, (ev.ppk / 1.67) * 100).toFixed(1) + "%" : "0%";
+        ppkBar.style.background = !ev.validPpk ? "var(--red)" : (ev.ppk >= 1.33 ? "var(--green)" : (ev.ppk >= 1.0 ? "var(--amber)" : "var(--red)"));
+
+        document.getElementById("kpiMatrix").textContent = ev.counts.ok + "/12";
+        document.getElementById("kpiMatrixSub").textContent = "A:" + ev.counts.A + " · B:" + ev.counts.B + " · C:" + ev.counts.C + " · D:" + ev.counts.D;
+        const mBar = document.getElementById("kpiMatrixBar");
+        mBar.style.width = ((ev.counts.ok / 12) * 100).toFixed(1) + "%";
+        mBar.style.background = ev.counts.ok === 12 ? "var(--green)" : "var(--amber)";
+
+        // Tab 2 readouts
+        document.getElementById("ctqFormula").textContent = "Cobertura = " + ev.measured + " ÷ " + ev.total + " × 100 = " + fmt(ev.ctqPct, 1) + "% (" + (ev.total - ev.measured) + " pendentes)";
+        document.getElementById("outPp").textContent = ev.validPpk ? fmt(ev.pp, 2) : "—";
+        document.getElementById("outPpl").textContent = ev.validPpk ? fmt(ev.ppl, 2) : "—";
+        document.getElementById("outPpu").textContent = ev.validPpk ? fmt(ev.ppu, 2) : "—";
+        document.getElementById("outPpk").textContent = ev.validPpk ? fmt(ev.ppk, 2) : "—";
+        document.getElementById("outPpk").style.color = !ev.validPpk ? "var(--muted)" : (ev.ppk >= 1.33 ? "var(--green-text)" : (ev.ppk >= 1.0 ? "#f6ad55" : "var(--red-text)"));
+
+        if (ev.rawStats) {
+          document.getElementById("rawMeta").textContent = ev.rawStats.valid
+            ? "n = " + ev.rawStats.n + " · x̄ = " + fmt(ev.rawStats.mean, 3) + " · s = " + fmt(ev.rawStats.std, 3)
+            : "n = " + (ev.rawStats.vals ? ev.rawStats.vals.length : 0) + " (mín. 2 leituras)";
+        }
+
+        document.getElementById("diagBox").innerHTML = buildDiagnosis(ev);
+        renderChart(ev);
+
+        // Tab 3
+        const vb = document.getElementById("verdictBox");
+        vb.className = "verdict-card " + cls;
+        document.getElementById("verdictTitle").textContent = "Decisão do Gate: " + ev.decision;
+        document.getElementById("verdictReasons").innerHTML = ev.reasons.map(function (r) { return "<li>" + r + "</li>"; }).join("");
+        document.getElementById("reportPreview").textContent = buildReport(ev);
+      }
+
+      function syncInputs() {
+        document.getElementById("metaProduto").value = state.meta.produto || "";
+        document.getElementById("metaCodigo").value = state.meta.codigo || "";
+        document.getElementById("metaFornecedor").value = state.meta.fornecedor || "";
+        document.getElementById("metaAmostra").value = state.meta.amostra || 30;
+        document.getElementById("ctqTotal").value = state.ctqTotal;
+        document.getElementById("ctqMeasured").value = state.ctqMeasured;
+        document.getElementById("ppkLie").value = state.ppk.lie;
+        document.getElementById("ppkLse").value = state.ppk.lse;
+        document.getElementById("ppkMean").value = state.ppk.mean;
+        document.getElementById("ppkStd").value = state.ppk.std;
+        document.getElementById("rawValues").value = state.rawText || "";
+        renderPpkMode();
+      }
+
+      function syncPresetButtons() {
+        document.getElementById("btnLoadSim").classList.toggle("active", state.preset === "sim");
+        document.getElementById("btnLoadGo").classList.toggle("active", state.preset === "go");
+        document.getElementById("btnReset").classList.toggle("active", state.preset === "empty");
+      }
+
+      function bind() {
+        document.getElementById("btnToggleMeta").addEventListener("click", function () {
+          const open = document.getElementById("metaDrawer").classList.toggle("open");
+          this.textContent = open ? "Fechar" : "Editar dados";
+        });
+
+        [
+          ["metaProduto", function (v) { state.meta.produto = v; renderMeta(); }],
+          ["metaCodigo", function (v) { state.meta.codigo = v; renderMeta(); }],
+          ["metaFornecedor", function (v) { state.meta.fornecedor = v; renderMeta(); }],
+          ["metaAmostra", function (v) { state.meta.amostra = parseInt(v, 10) || 0; renderMeta(); }],
+          ["ctqTotal", function (v) { state.ctqTotal = Math.max(1, parseInt(v, 10) || 1); }],
+          ["ctqMeasured", function (v) { state.ctqMeasured = Math.max(0, parseInt(v, 10) || 0); }],
+          ["ppkLie", function (v) { state.ppk.lie = parseFloat(v); }],
+          ["ppkLse", function (v) { state.ppk.lse = parseFloat(v); }],
+          ["ppkMean", function (v) { state.ppk.mean = parseFloat(v); }],
+          ["ppkStd", function (v) { state.ppk.std = parseFloat(v); }],
+          ["rawValues", function (v) { state.rawText = v; }]
+        ].forEach(function (pair) {
+          document.getElementById(pair[0]).addEventListener("input", function (e) {
+            pair[1](e.target.value);
+            saveState(); renderSummary();
+          });
+        });
+
+        document.getElementById("modeSummary").addEventListener("click", function () {
+          state.ppkMode = "summary"; saveState(); renderPpkMode(); renderSummary();
+        });
+        document.getElementById("modeRaw").addEventListener("click", function () {
+          state.ppkMode = "raw"; saveState(); renderPpkMode(); renderSummary();
+        });
+
+        document.getElementById("btnLoadSample30").addEventListener("click", function () {
+          state.ppkMode = "raw";
+          state.rawText = SAMPLE_30.map(function (v) { return v.toFixed(2); }).join(", ");
+          document.getElementById("rawValues").value = state.rawText;
+          saveState(); renderPpkMode(); renderSummary();
+          toast("Amostra de 30 leituras carregada");
+        });
+
+        document.getElementById("csvFile").addEventListener("change", function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            state.ppkMode = "raw";
+            state.rawText = String(ev.target.result || "");
+            document.getElementById("rawValues").value = state.rawText;
+            saveState(); renderPpkMode(); renderSummary();
+            toast("CSV importado");
+          };
+          reader.readAsText(f);
+        });
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+            document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+            btn.classList.add("active");
+            document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        document.querySelectorAll(".pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".pill").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            filterMode = btn.dataset.filter;
+            renderMatrix();
+          });
+        });
+
+        document.getElementById("btnExpandAll").addEventListener("click", function () {
+          const allOpen = openBlocks.A && openBlocks.B && openBlocks.C && openBlocks.D;
+          const next = !allOpen;
+          openBlocks = { A: next, B: next, C: next, D: next };
+          this.textContent = next ? "Recolher todos" : "Expandir todos";
+          renderMatrix();
+        });
+
+        document.getElementById("btnLoadSim").addEventListener("click", function () {
+          state = simState(); openBlocks = { A: false, B: true, C: false, D: false }; openNotes = {};
+          saveState(); syncInputs(); renderMeta(); renderMatrix(); renderSummary(); syncPresetButtons();
+          toast("Simulação NO-GO carregada");
+        });
+
+        document.getElementById("btnLoadGo").addEventListener("click", function () {
+          state = goState(); openBlocks = { A: false, B: false, C: false, D: false }; openNotes = {};
+          saveState(); syncInputs(); renderMeta(); renderMatrix(); renderSummary(); syncPresetButtons();
+          toast("Exemplo GO carregado");
+        });
+
+        document.getElementById("btnReset").addEventListener("click", function () {
+          state = emptyState(); openBlocks = { A: true, B: false, C: false, D: false }; openNotes = {};
+          saveState(); syncInputs(); renderMeta(); renderMatrix(); renderSummary(); syncPresetButtons();
+          toast("Campos limpos");
+        });
+
+        document.getElementById("btnCopyReport").addEventListener("click", function () {
+          const text = document.getElementById("reportPreview").textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { toast("Parecer copiado"); }).catch(function () { fallbackCopy(text); });
+          } else { fallbackCopy(text); }
+        });
+
+        function fallbackCopy(text) {
+          const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); toast("Parecer copiado"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+
+        document.getElementById("btnExportJson").addEventListener("click", function () {
+          const ev = evaluate();
+          const payload = {
+            schema_version: "1.1",
+            exported_at: new Date().toISOString(),
+            meta: state.meta,
+            ctq: { total: ev.total, measured: ev.measured, coverage_pct: Number(ev.ctqPct.toFixed(2)) },
+            ppk: {
+              lie: ev.lie, lse: ev.lse, mean: Number(ev.mean.toFixed(4)), std: Number(ev.std.toFixed(4)),
+              pp: ev.validPpk ? Number(ev.pp.toFixed(4)) : null,
+              ppk: ev.validPpk ? Number(ev.ppk.toFixed(4)) : null
+            },
+            decision: ev.decision,
+            reasons: ev.reasons,
+            checks: state.checks
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "fai_" + (state.meta.codigo || "rascunho").replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast("JSON exportado");
+        });
+
+        document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+
+        function switchTab(tabName) {
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b.dataset.tab === tabName);
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.classList.toggle("active", p.id === "panel-" + tabName);
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.getElementById("btnOpenHelp").addEventListener("click", function () { switchTab("manual"); });
+        document.getElementById("tutGoMatriz").addEventListener("click", function () { switchTab("matriz"); });
+        document.getElementById("tutGoPpk").addEventListener("click", function () {
+          state.ppkMode = "raw";
+          state.rawText = SAMPLE_30.map(function (v) { return v.toFixed(2); }).join(", ");
+          document.getElementById("rawValues").value = state.rawText;
+          saveState(); renderPpkMode(); renderSummary();
+          switchTab("ppk");
+          toast("Amostra de 30 leituras carregada");
+        });
+        document.getElementById("tutGoResumo").addEventListener("click", function () { switchTab("resumo"); });
+      }
+
+      syncInputs();
+      renderMeta();
+      renderMatrix();
+      renderSummary();
+      syncPresetButtons();
+      bind();
+    })();
+  </script>
+</body>
+</html>

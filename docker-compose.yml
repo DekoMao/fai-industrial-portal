@@ -1,0 +1,14 @@
+services:
+  portal-fai:
+    build: .
+    container_name: portal-fai-industrial
+    restart: unless-stopped
+    ports:
+      - "${FAI_PORT:-8000}:8000"
+    environment:
+      - FAI_DB_PATH=/app/data/fai_portal.db
+    volumes:
+      - fai_data:/app/data
+
+volumes:
+  fai_data:
